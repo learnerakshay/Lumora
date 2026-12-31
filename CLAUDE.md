@@ -54,7 +54,7 @@ Notes:
 
 **Single unified TypeScript app — not a monorepo, and not split frontend/backend repos.**
 
-- `server.ts` — Express entry. Clerk middleware → `/api/workspaces` + `/api/usage` routers → `/api/health` → `apiNotFoundHandler` (API requests must never fall through to the SPA) → Vite middleware (dev) or static `dist` (prod). Starts `ingestionCoordinator.startRecoveryLoop`.
+- `server.ts` — Express entry. Clerk middleware → `/api/workspaces` + `/api/usage` routers → `/api/health` → `apiNotFoundHandler` (API requests must never fall through to the SPA) → Vite middleware (dev) or static `dist/client` (prod). Starts `ingestionCoordinator.startRecoveryLoop`.
 - `src/routes/` — only two routers. `workspaces.ts` (~1600 lines) holds nearly the whole API, including the ~830-line SSE chat handler.
 - `src/lib/` — **all backend logic**, in the same tree the React client imports from. The boundary is convention plus the `typeof window` guard in `src/lib/env.ts`, not the build. Never import a server module into a component.
 - `src/pages/`, `src/components/` — React 19 SPA (`/`, `/sign-in`, `/sign-up`, `/workspaces`, `/workspaces/:id`, `/usage`, legal pages).

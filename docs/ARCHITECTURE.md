@@ -95,4 +95,4 @@ Aggregate cost analytics, customer lifetime token dashboards, and finance dashbo
 
 ## Deployment and tradeoffs
 
-**IMPLEMENTED:** Vite assets and bundled Express output go to `dist`; `vercel.json` provides a protected transcript relay and rewrites API traffic to Render. `/api/health` validates PostgreSQL and pgvector. Database-backed claims and bounded recovery avoid treating memory as a durable queue. Pgvector keeps ownership and vectors close; fixed `vector(1536)` buys integrity at the cost of embedding-dimension flexibility. Rolling limits are enforceable action caps, not token-priced billing.
+**IMPLEMENTED:** Vite assets go to `dist/client` (the only folder served over HTTP) and bundled Express output to `dist`; `vercel.json` provides a protected transcript relay and rewrites API traffic to Render. `/api/health` validates PostgreSQL and pgvector. Database-backed claims and bounded recovery avoid treating memory as a durable queue. Pgvector keeps ownership and vectors close; fixed `vector(1536)` buys integrity at the cost of embedding-dimension flexibility. Rolling limits are enforceable action caps, not token-priced billing.

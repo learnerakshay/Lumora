@@ -9,6 +9,8 @@ export default defineConfig(({command, mode}) => {
   if (command === 'build' && mode === 'production') process.env.VITE_USER_NODE_ENV = '';
   return {
     plugins: [react(), tailwindcss()],
+    // Only this folder is served over HTTP (server.ts, vercel.json). The server bundle stays outside it, in dist/.
+    build: { outDir: 'dist/client' },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
