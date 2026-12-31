@@ -1,128 +1,68 @@
 import React from 'react';
-import {
-  Brain,
-  Check,
-  GraduationCap,
-  MessageSquare,
-  Sparkles,
-  Upload,
-  type LucideIcon,
-} from 'lucide-react';
+import { Check } from 'lucide-react';
 import {
   LIMIT_COMPARISON_ROWS,
-  PLAN_NAMES,
+  PRICING_PLANS,
   SHARED_CAPABILITY_HEADER,
   SHARED_CAPABILITY_ROWS,
   USAGE_WINDOW_LABEL,
-  type LimitComparisonRow,
 } from '../../lib/payments/pricing-presentation';
 
-function titleCasePlan(plan: string): string {
-  return `${plan.slice(0, 1)}${plan.slice(1).toLowerCase()}`;
-}
+const titleCasePlan = (plan: string) => plan[0] + plan.slice(1).toLowerCase();
 
-const ROW_ICONS: Record<LimitComparisonRow['action'], LucideIcon> = {
-  CHAT: MessageSquare,
-  INGESTION: Upload,
-  AI_ACTION: Sparkles,
-  SKILL_INTELLIGENCE: Brain,
-  LEARNING_PATH: GraduationCap,
-};
-
-// CORE is the plan every other pricing surface recommends — the
-// comparison table highlights the same column so the "premium" framing
-// stays consistent, not just decided independently by each component.
-const HIGHLIGHTED_PLAN = 'CORE';
-
-// Full comparison beneath the summary cards. Split honestly into two
-// blocks: the five real PLAN_LIMITS differences (a genuine table, since
-// the numbers actually differ per column) and everything identical across
-// every plan (rendered as a compact chip grid, not a 3-column checkmark
-// table repeating the same "yes" three times per row — that repetition
-// carried zero comparison information and read as filler).
+// The full comparison, in two honest parts: the five allowances that differ (a real table) and everything that
+// is the same on every plan (one list, not a column of identical ticks). The table fits a 320px screen; its
+// region still scrolls, from the keyboard too, when a visitor's text size makes it wider.
 export function PlanComparisonTable() {
   return (
-    <div className="space-y-6">
-      <div className="overflow-hidden rounded-2xl border border-slate-800/45 bg-[#101826]/90">
-        <div className="border-b border-slate-800/40 px-5 py-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">What changes with your plan</p>
-          <p className="mt-0.5 text-[11px] text-slate-500">The five real usage differences, each {USAGE_WINDOW_LABEL}.</p>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+    <>
+      <section id="compare" className="lp-compare" aria-labelledby="compare-title">
+        <h2 id="compare-title" className="lp-h2">What changes with your plan</h2>
+        <p className="lp-hint">The five allowances that differ, each {USAGE_WINDOW_LABEL}.</p>
+        <p className="lp-hint lp-scrollnote">Scroll the table sideways to see every plan.</p>
+        <div className="lp-tablewrap" tabIndex={0} role="region" aria-label="Plan comparison table">
+          <table>
             <caption className="sr-only">Plan comparison across FREE, CORE, and MAX</caption>
             <thead>
-              <tr className="border-b border-slate-800/50">
-                <th scope="col" className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Allowance
-                </th>
-                {PLAN_NAMES.map((plan) => (
-                  <th
-                    key={plan}
-                    scope="col"
-                    className={`px-5 py-3.5 text-center text-xs font-semibold uppercase tracking-wide ${
-                      plan === HIGHLIGHTED_PLAN ? 'text-cyan-200' : 'text-slate-400'
-                    }`}
-                  >
-                    {titleCasePlan(plan)}
-                    {plan === HIGHLIGHTED_PLAN && (
-                      <span className="ml-1.5 inline-block rounded-full bg-cyan-400/15 px-1.5 py-0.5 text-[8px] font-bold tracking-normal text-cyan-300">
-                        Recommended
-                      </span>
-                    )}
+              <tr>
+                <th scope="col">Allowance</th>
+                {PRICING_PLANS.map((card) => (
+                  <th key={card.plan} scope="col" data-plan={card.plan}>
+                    {titleCasePlan(card.plan)}
+                    {card.badge && <span className="lp-plan__tag">{card.badge}</span>}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {LIMIT_COMPARISON_ROWS.map((row, index) => {
-                const Icon = ROW_ICONS[row.action];
-                return (
-                  <tr
-                    key={row.action}
-                    className={`border-b border-slate-800/25 last:border-b-0 ${index % 2 === 1 ? 'bg-slate-900/20' : ''}`}
-                  >
-                    <th scope="row" className="px-5 py-3 text-left text-xs font-medium text-slate-300">
-                      <span className="flex items-center gap-2">
-                        <Icon className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-                        {row.label}
-                      </span>
-                    </th>
-                    {PLAN_NAMES.map((plan) => (
-                      <td
-                        key={plan}
-                        className={`px-5 py-3 text-center font-mono text-sm ${
-                          plan === HIGHLIGHTED_PLAN
-                            ? 'bg-cyan-400/[0.05] font-semibold text-cyan-100'
-                            : 'text-white'
-                        }`}
-                      >
-                        {row.values[plan]}
-                      </td>
-                    ))}
-                  </tr>
-                );
-              })}
+              {LIMIT_COMPARISON_ROWS.map((row) => (
+                <tr key={row.action}>
+                  <th scope="row">{row.label}</th>
+                  {PRICING_PLANS.map((card) => (
+                    <td key={card.plan} data-plan={card.plan}>{row.values[card.plan]}</td>
+                  ))}
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
-      <div className="rounded-2xl border border-slate-800/45 bg-[#101826]/90 p-5 sm:p-6">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">What every plan includes</p>
-        <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">{SHARED_CAPABILITY_HEADER}</p>
-        <ul className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="lp-included" aria-labelledby="included-title">
+        <h2 id="included-title" className="lp-h2">On every plan</h2>
+        <p className="lp-hint">{SHARED_CAPABILITY_HEADER}</p>
+        <ul>
           {SHARED_CAPABILITY_ROWS.map((row) => (
-            <li key={row.label} className="flex items-start gap-2 text-xs text-slate-300">
-              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
+            <li key={row.label}>
+              <Check size={15} aria-hidden="true" />
               <span>
                 {row.label}
-                <span className="sr-only"> — included on FREE, CORE, and MAX</span>
+                <span className="sr-only">: included on FREE, CORE, and MAX</span>
               </span>
             </li>
           ))}
         </ul>
-      </div>
-    </div>
+      </section>
+    </>
   );
 }

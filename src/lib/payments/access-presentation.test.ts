@@ -142,11 +142,13 @@ test('same-plan purchase is described as a renewal that stacks, never resets', (
   assert.match(copy.detail, /nothing is lost by renewing early/);
 });
 
-test('CORE -> MAX is described as starting now while CORE time is preserved underneath, never as proration', () => {
+test('CORE -> MAX is described as starting now with CORE keeping its own end date, never as banked or prorated', () => {
   const copy = stackingCopyFor('CORE', 'MAX');
   assert.equal(copy.kind, 'upgrade');
   assert.match(copy.detail, /starts today for 30 days/);
-  assert.match(copy.detail, /remaining CORE days are preserved/);
+  // access.ts never pauses the CORE clock, so the copy must not say the days are saved for later.
+  assert.match(copy.detail, /CORE keeps its own end date and is not paused/);
+  assert.doesNotMatch(copy.detail, /preserved|resume/);
   assert.doesNotMatch(copy.detail, /prorat/i);
 });
 

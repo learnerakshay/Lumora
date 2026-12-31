@@ -68,8 +68,9 @@ test('every route path and its auth wrapper is unchanged', () => {
     ['/contact', null],
     ['/report-bug', null],
     ['/unauthorized', null],
-    ['/sign-in', 'PublicOnlyRoute'],
-    ['/sign-up', 'PublicOnlyRoute'],
+    // Catch-alls: the provider's own steps live under each entry path.
+    ['/sign-in/*', 'PublicOnlyRoute'],
+    ['/sign-up/*', 'PublicOnlyRoute'],
     ['/workspaces', 'ProtectedRoute'],
     ['/workspaces/:workspaceId', 'ProtectedRoute'],
     ['/usage', 'ProtectedRoute'],
@@ -78,8 +79,10 @@ test('every route path and its auth wrapper is unchanged', () => {
     ['/learning/:planId', 'ProtectedRoute'],
   ];
   for (const [path, wrapper] of expectedRoutes) {
-    assert.match(appSource, new RegExp(`path="${path.replace(/[/:]/g, '\\$&')}"`), `expected route ${path} to still exist`);
+    assert.match(appSource, new RegExp(`path="${path.replace(/[/:*]/g, '\\$&')}"`), `expected route ${path} to still exist`);
   }
+  // Both entry paths sit inside one public-only frame.
+  assert.match(appSource, /<PublicOnlyRoute>\s*<AuthShell \/>\s*<\/PublicOnlyRoute>[\s\S]{0,200}path="\/sign-in\/\*"[\s\S]{0,120}path="\/sign-up\/\*"/);
   // The catch-all now renders a real, branded 404 page instead of silently
   // redirecting home — see src/pages/NotFoundPage.tsx.
   assert.match(appSource, /<Route path="\*" element=\{<NotFoundPage \/>\} \/>/);

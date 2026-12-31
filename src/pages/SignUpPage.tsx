@@ -1,32 +1,27 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../components/AuthProvider';
-import { AuthWelcomeBoard } from '../components/auth/AuthWelcomeBoard';
+import { useLocation } from 'react-router-dom';
+import { SignUp } from '@clerk/clerk-react';
+import { authAppearance } from '../components/auth/authAppearance';
+import { AuthWaiting } from '../components/auth/AuthShell';
+import { returnPathFor, withReturn } from '../components/auth/returnPath';
+import { usePageMeta } from '../components/public/usePageMeta';
 
 export function SignUpPage() {
-  const { signUpWithProvider, authError, clearError } = useAuth();
-  const [isLoading, setIsLoading] = useState(false);
-  const navigate = useNavigate();
-
-  const handleProviderSignUp = async (provider: 'google' | 'github' | 'email') => {
-    setIsLoading(true);
-    clearError();
-    try {
-      await signUpWithProvider(provider);
-      navigate('/workspaces');
-    } catch (err) {
-      // Error handled by AuthProvider
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const location = useLocation();
+  const [returnPath] = useState(() => returnPathFor(location));
+  usePageMeta('Create your account — Lumora', 'Create a Lumora account.', null);
 
   return (
-    <AuthWelcomeBoard
-      mode="sign-up"
-      authError={authError}
-      isLoading={isLoading}
-      onAuthenticate={handleProviderSignUp}
+    <SignUp
+      routing="path"
+      path="/sign-up"
+      signInUrl={withReturn('/sign-in', returnPath)}
+      forceRedirectUrl={returnPath}
+      fallbackRedirectUrl="/workspaces"
+      signInForceRedirectUrl={returnPath}
+      signInFallbackRedirectUrl="/workspaces"
+      appearance={authAppearance}
+      fallback={<AuthWaiting mode="sign-up" />}
     />
   );
 }

@@ -124,7 +124,7 @@ export function stackingCopyFor(currentPlan: PlanName, targetPlan: PaidPlan): St
       kind: 'upgrade',
       headline: 'Upgrade to MAX',
       detail:
-        'MAX access starts today for 30 days. Your remaining CORE days are preserved and resume if MAX access ends first.',
+        'MAX access starts today for 30 days. CORE keeps its own end date and is not paused: if it runs past MAX, it takes over again.',
     };
   }
   // FREE -> CORE/MAX, or MAX -> CORE (not a real upgrade path but handled

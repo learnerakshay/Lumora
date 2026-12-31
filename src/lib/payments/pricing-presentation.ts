@@ -17,7 +17,6 @@ import {
   PLAN_PRICING_PAISE,
   isPaidPlan,
   launchAmountFor,
-  listAmountFor,
   type PaidPlan,
 } from './config';
 
@@ -44,22 +43,20 @@ export const USAGE_WINDOW_LABEL = `per rolling ${USAGE_WINDOW_HOURS}-hour window
 // e.g. "One-time payment · 30 days access · No auto-renewal"
 export const ACCESS_TERMS_LABEL = `One-time payment · ${PLAN_ACCESS_DAYS_DEFAULT} days access · No auto-renewal`;
 
-export type PlanBadge = 'Most popular' | null;
+export type PlanBadge = 'Recommended' | null;
 
 export interface PlanCard {
   plan: PlanName;
   isPaid: boolean;
   priceLabel: string;
-  listPriceLabel: string | null;
   badge: PlanBadge;
   accessDays: number | null;
   limits: Record<MeteredUsageAction, number>;
 }
 
-// CORE is the recommended tier. This is the single place that decision is
-// made — nothing else in the pricing UI should hardcode which plan is
-// "popular".
-const POPULAR_PLAN: PlanName = 'CORE';
+// CORE is the recommended tier: an editorial choice, not a popularity claim.
+// This is the single place that decision is made.
+const RECOMMENDED_PLAN: PlanName = 'CORE';
 
 function buildPlanCard(plan: PlanName): PlanCard {
   const limits = PLAN_LIMITS[plan];
@@ -68,7 +65,6 @@ function buildPlanCard(plan: PlanName): PlanCard {
       plan,
       isPaid: false,
       priceLabel: formatInr(0),
-      listPriceLabel: null,
       badge: null,
       accessDays: null,
       limits,
@@ -79,8 +75,7 @@ function buildPlanCard(plan: PlanName): PlanCard {
     plan,
     isPaid: true,
     priceLabel: formatInr(launchAmountFor(paidPlan)),
-    listPriceLabel: formatInr(listAmountFor(paidPlan)),
-    badge: plan === POPULAR_PLAN ? 'Most popular' : null,
+    badge: plan === RECOMMENDED_PLAN ? 'Recommended' : null,
     accessDays: PLAN_ACCESS_DAYS_DEFAULT,
     limits,
   };

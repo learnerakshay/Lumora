@@ -90,6 +90,6 @@ External model/search/video availability and transcript quality are **IMPLEMENTE
 
 **Recommended 10-slide story:** problem; insight; Lumora solution; demo journey; evidence/Context; resource intelligence; architecture; reliability/validation; usage-driven business model; roadmap/closing.
 
-**Screenshots:** `assets/screenshots/01-landing-page-animation.png`, `assets/screenshots/03-authentication-page.png`, `assets/screenshots/04-dashboardUI.png`, `assets/screenshots/05-workspaceUI.png`; capture live processing, Context, Usage drawer, and resource cards. Reuse system, ingestion/RAG, resource, and Usage diagrams from [ARCHITECTURE.md](ARCHITECTURE.md).
+**Screenshots:** `docs/screenshots/` (landing, chat, citation, skill and usage captures); capture live processing, Context, Usage drawer, and resource cards. Reuse system, ingestion/RAG, resource, and Usage diagrams from [ARCHITECTURE.md](ARCHITECTURE.md).
 
 **Closing:** **Lumora makes an AI learning Workspace useful not by adding more chat, but by making knowledge, evidence, next-step guidance, and cost-aware operations work together.**

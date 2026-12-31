@@ -20,6 +20,7 @@ import { ScrollToTop } from './components/shared/ScrollToTop';
 // frontend for a faster first authenticated render on slow mobile networks.
 const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
 const PricingPage = lazy(() => import('./pages/PricingPage').then((m) => ({ default: m.PricingPage })));
+const AuthShell = lazy(() => import('./components/auth/AuthShell').then((m) => ({ default: m.AuthShell })));
 const SignInPage = lazy(() => import('./pages/SignInPage').then((m) => ({ default: m.SignInPage })));
 const SignUpPage = lazy(() => import('./pages/SignUpPage').then((m) => ({ default: m.SignUpPage })));
 const WorkspacesPage = lazy(() => import('./pages/WorkspacesPage').then((m) => ({ default: m.WorkspacesPage })));
@@ -75,23 +76,18 @@ export default function App() {
             <Route path="/report-bug" element={<ReportBugPage />} />
             <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
-            {/* Auth Routes (Public Only) */}
+            {/* Auth Routes (Public Only). The provider's own steps live under each path, such as
+                /sign-in/factor-one and /sign-up/verify-email-address, and the frame stays mounted between them. */}
             <Route
-              path="/sign-in"
               element={
                 <PublicOnlyRoute>
-                  <SignInPage />
+                  <AuthShell />
                 </PublicOnlyRoute>
               }
-            />
-            <Route
-              path="/sign-up"
-              element={
-                <PublicOnlyRoute>
-                  <SignUpPage />
-                </PublicOnlyRoute>
-              }
-            />
+            >
+              <Route path="/sign-in/*" element={<SignInPage />} />
+              <Route path="/sign-up/*" element={<SignUpPage />} />
+            </Route>
 
             {/* Protected Routes */}
             <Route

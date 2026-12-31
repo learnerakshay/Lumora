@@ -1,6 +1,6 @@
 // PlanComparisonTable has no auth dependency, so it is rendered for real
 // via renderToStaticMarkup (same pattern as landing-polish.test.tsx).
-// PricingCards / PricingSection / PricingPage all call useAuth()/useAccess()
+// PricingCards / PricingPage call useAuth()/useAccess()
 // internally, which require a live Clerk instance AuthProvider wraps — not
 // available under Node's test runner (no DOM, no browser, no Clerk
 // credentials to boot against). Per CLAUDE.md's documented convention for
@@ -21,8 +21,8 @@ function readSource(relativePath: string): string {
 }
 
 const pricingCardsSource = readSource('./PricingCards.tsx');
-const pricingSectionSource = readSource('../pricing/PricingSection.tsx');
 const pricingPageSource = readSource('../../pages/PricingPage.tsx');
+const faqContentSource = readSource('../../lib/faq-content.ts');
 const checkoutDialogSource = readSource('../payments/CheckoutDialog.tsx');
 
 test('PlanComparisonTable renders every real PLAN_LIMITS value for all three plans', () => {
@@ -63,23 +63,14 @@ test('PlanComparisonTable contains no forbidden subscription/auto-renewal wordin
   assert.doesNotMatch(html, FORBIDDEN_COPY);
 });
 
-test('PricingCards badges only CORE as Most popular, and derives it from card.badge rather than a hardcoded plan check', () => {
-  assert.match(pricingCardsSource, /card\.badge === 'Most popular'/);
-  assert.doesNotMatch(pricingCardsSource, /plan === 'CORE'/);
+test('PricingCards takes the recommendation from card.badge, and never claims popularity', () => {
+  assert.match(pricingCardsSource, /card\.badge && <span className="lp-plan__tag">\{card\.badge\}<\/span>/);
+  assert.doesNotMatch(pricingCardsSource, /plan === 'CORE'|popular/i);
 });
 
-test('the Most Popular badge is structurally OUTSIDE the overflow-hidden .landing-card element, so it can never be clipped', () => {
-  // Regression: landing-motion.css sets `.landing-card { overflow: hidden }`
-  // for its hover-glow effect. The badge previously lived as an
-  // absolutely-positioned CHILD of that element and got its top edge
-  // clipped. It must now be a sibling of the card, inside a shared
-  // position:relative wrapper that itself has no overflow clipping.
-  const wrapperStart = pricingCardsSource.indexOf("<div className={`relative ${isPopular");
-  const badgeStart = pricingCardsSource.indexOf('isPopular && (');
-  const articleStart = pricingCardsSource.indexOf('<article');
-  assert.ok(wrapperStart >= 0 && badgeStart >= 0 && articleStart >= 0);
-  assert.ok(wrapperStart < badgeStart, 'badge must be inside the outer wrapper');
-  assert.ok(badgeStart < articleStart, 'badge must render BEFORE (i.e. outside/above) the landing-card article');
+test('each card states access and renewal in words, next to the price', () => {
+  assert.match(pricingCardsSource, /days of access, paid once\. Nothing renews by itself\./);
+  assert.match(pricingCardsSource, /Always free, with no end date\./);
 });
 
 test('PricingCards paid CTA routes signed-out users to sign-in with a return-to-pricing redirect', () => {
@@ -103,26 +94,13 @@ test('PricingCards renders limits by iterating card.limits, never a hardcoded pe
   // limit rendered comes from iterating the PlanCard's own `limits` object
   // (itself sourced from PLAN_LIMITS via pricing-presentation.ts), and the
   // file never declares its own CORE/MAX-keyed number map.
-  assert.match(pricingCardsSource, /Object\.entries\(card\.limits\)/);
+  assert.match(pricingCardsSource, /card\.limits\[row\.action\]/);
   assert.doesNotMatch(pricingCardsSource, /CORE:\s*\d|MAX:\s*\d|FREE:\s*\d/);
 });
 
-test('PricingSection and PricingPage both render the shared PricingCards + PlanComparisonTable pair, not a second implementation', () => {
-  for (const source of [pricingSectionSource, pricingPageSource]) {
-    assert.match(source, /<PricingCards/);
-    assert.match(source, /<PlanComparisonTable/);
-  }
-});
-
-test('PricingSection exposes a real #pricing landing anchor', () => {
-  assert.match(pricingSectionSource, /id="pricing"/);
-});
-
-test('PricingSection contains no forbidden subscription/auto-renewal wording', () => {
-  // PricingSection is pure marketing card/table copy — unlike PricingPage's
-  // FAQ, it never needs to raise (even to deny) subscription/auto-renewal
-  // language at all.
-  assert.doesNotMatch(pricingSectionSource, FORBIDDEN_COPY);
+test('PricingPage renders the shared PricingCards + PlanComparisonTable pair, not a second implementation', () => {
+  assert.match(pricingPageSource, /<PricingCards/);
+  assert.match(pricingPageSource, /<PlanComparisonTable/);
 });
 
 test('PricingPage FAQ never claims a subscription-style term that is actually false, and only ever raises subscription/auto-renewal to explicitly deny it', () => {
@@ -134,20 +112,24 @@ test('PricingPage FAQ never claims a subscription-style term that is actually fa
   assert.doesNotMatch(pricingPageSource, /\$\d/);
   // "subscription" and "auto-renewal" DO appear in the FAQ, but only to
   // honestly deny them — every occurrence must be adjacent to a negation.
-  const subscriptionMentions = pricingPageSource.match(/.{0,25}subscription.{0,10}/gi) || [];
+  // The page's answers are the shared ones, so the wording lives in faq-content.
+  assert.match(pricingPageSource, /FAQ_GROUPS\.find\(\(group\) => group\.id === 'plans'\)/);
+  const subscriptionMentions = faqContentSource.match(/.{0,25}subscriptions?.{0,10}/gi) || [];
   assert.ok(subscriptionMentions.length > 0, 'expected the FAQ to address the subscription question at all');
   for (const mention of subscriptionMentions) {
     assert.match(mention, /not|no\b|Is this a/i, `expected "${mention}" to deny/question being a subscription`);
   }
-  const autoRenewMentions = pricingPageSource.match(/.{0,15}auto-renewal.{0,5}/gi) || [];
-  assert.ok(autoRenewMentions.length > 0, 'expected the FAQ to address auto-renewal at all');
-  for (const mention of autoRenewMentions) {
-    assert.match(mention, /no\b/i, `expected "${mention}" to deny auto-renewal`);
+  // Renewal is only ever mentioned to deny it, on the page and in its answers.
+  for (const mention of `${pricingPageSource}\n${faqContentSource}`.match(/.{0,20}\brenews by itself.{0,5}/gi) || []) {
+    assert.match(mention, /nothing/i, `expected "${mention}" to deny automatic renewal`);
   }
+  assert.match(pricingPageSource, /nothing that renews by itself/);
+  assert.match(faqContentSource, /nothing renews by itself/);
 });
 
-test('PricingPage states one-time-payment / access-days / no-auto-renewal via the shared ACCESS_TERMS_LABEL, not its own copy', () => {
-  assert.match(pricingPageSource, /ACCESS_TERMS_LABEL/);
+test('PricingPage takes the access period from the shared constant, never a typed number', () => {
+  assert.match(pricingPageSource, /PLAN_ACCESS_DAYS_DEFAULT/);
+  assert.doesNotMatch(pricingPageSource, /\b30[ -]days?\b/i);
 });
 
 test('CheckoutDialog never restricts Razorpay payment methods — no `method:` option is passed to Razorpay Checkout', () => {
@@ -162,8 +144,6 @@ test('CheckoutDialog computes its stacking-copy explanation via stackingCopyFor,
   assert.match(checkoutDialogSource, /currentPlan \? stackingCopyFor\(currentPlan, plan\) : null/);
 });
 
-test('PricingSection and PricingPage both pass their known currentPlan into CheckoutDialog, so Renew/Upgrade context is never lost', () => {
-  for (const source of [pricingSectionSource, pricingPageSource]) {
-    assert.match(source, /<CheckoutDialog[\s\S]{0,200}currentPlan=/);
-  }
+test('PricingPage passes its known currentPlan into CheckoutDialog, so Renew/Upgrade context is never lost', () => {
+  assert.match(pricingPageSource, /<CheckoutDialog[\s\S]{0,200}currentPlan=/);
 });

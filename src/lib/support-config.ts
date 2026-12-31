@@ -15,11 +15,17 @@ export function resolveSupportEmailDestination(configuredEmail?: string): string
 
 const supportEmailDestination = resolveSupportEmailDestination(import.meta.env?.VITE_SUPPORT_EMAIL);
 
+// Print the branded address only when mail really goes to it (needs an MX record and VITE_SUPPORT_EMAIL).
+export const SUPPORT_LINK_TEXT =
+  supportEmailDestination === SUPPORT_EMAIL_LABEL ? SUPPORT_EMAIL_LABEL : 'email Lumora Support';
+
 export function buildSupportMailto(
   subject = 'Lumora Support Request',
   body = 'Hi Lumora Support,\n\nIssue / question:\n\nWorkspace / feature involved:\n\nAdditional details:\n',
 ): string {
-  return `mailto:${supportEmailDestination}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  // RFC 6068: a line break in a mailto body is %0D%0A; some mail apps drop a bare %0A.
+  const lines = body.replace(/\r?\n/g, '\r\n');
+  return `mailto:${supportEmailDestination}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines)}`;
 }
 
 export const SUPPORT_MAILTO = buildSupportMailto();

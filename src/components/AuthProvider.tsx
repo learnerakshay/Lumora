@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   ClerkProvider,
   useAuth as useClerkAuth,
@@ -20,19 +21,7 @@ interface AuthContextType {
   isSignedIn: boolean;
   authenticatedUserId: string | null;
   user: AuthUser | null;
-  signInWithProvider: (
-    provider: 'google' | 'github' | 'email',
-    emailInput?: string,
-    redirectTo?: string,
-  ) => Promise<void>;
-  signUpWithProvider: (
-    provider: 'google' | 'github' | 'email',
-    emailInput?: string,
-    redirectTo?: string,
-  ) => Promise<void>;
   signOut: () => Promise<void>;
-  authError: string | null;
-  clearError: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -65,8 +54,6 @@ function ClerkAuthContextProvider({ children }: { children: React.ReactNode }) {
   const clerk = useClerk();
   const { isLoaded, isSignedIn, userId } = useClerkAuth();
   const { user: clerkUser } = useClerkUser();
-  const [authError, setAuthError] = useState<string | null>(null);
-
   const email = clerkUser?.primaryEmailAddress?.emailAddress || '';
   const user: AuthUser | null = clerkUser
     ? {
@@ -79,34 +66,7 @@ function ClerkAuthContextProvider({ children }: { children: React.ReactNode }) {
       }
     : null;
 
-  const signInWithProvider = async (
-    _provider?: 'google' | 'github' | 'email',
-    _emailInput?: string,
-    redirectTo?: string,
-  ) => {
-    setAuthError(null);
-    try {
-      await clerk.redirectToSignIn({ redirectUrl: redirectTo || '/workspaces' });
-    } catch (error: any) {
-      setAuthError(error.message || 'Authentication failed. Please try again.');
-    }
-  };
-
-  const signUpWithProvider = async (
-    _provider?: 'google' | 'github' | 'email',
-    _emailInput?: string,
-    redirectTo?: string,
-  ) => {
-    setAuthError(null);
-    try {
-      await clerk.redirectToSignUp({ redirectUrl: redirectTo || '/workspaces' });
-    } catch (error: any) {
-      setAuthError(error.message || 'Registration failed. Please try again.');
-    }
-  };
-
   const signOut = async () => {
-    setAuthError(null);
     await clerk.signOut();
   };
 
@@ -117,11 +77,7 @@ function ClerkAuthContextProvider({ children }: { children: React.ReactNode }) {
         isSignedIn: Boolean(isSignedIn),
         authenticatedUserId: userId || null,
         user,
-        signInWithProvider,
-        signUpWithProvider,
         signOut,
-        authError,
-        clearError: () => setAuthError(null),
       }}
     >
       {children}
@@ -129,9 +85,31 @@ function ClerkAuthContextProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Wording only, for the provider's sign-in and sign-up forms. With three or more providers the buttons carry
+// the provider's name alone, so all three stay readable side by side.
+const localization = {
+  socialButtonsBlockButtonManyInView: '{{provider|titleize}}',
+  signIn: { start: { subtitle: 'Welcome back. Choose how to continue.' } },
+  signUp: { start: { subtitle: 'Choose how to create your account.' } },
+};
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  // Lets the provider move between its own steps without reloading the app.
+  const navigate = useNavigate();
+  const navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
+
   return (
-    <ClerkProvider publishableKey={clerkPublishableKey}>
+    <ClerkProvider
+      publishableKey={clerkPublishableKey}
+      routerPush={(to) => navigateRef.current(to)}
+      routerReplace={(to) => navigateRef.current(to, { replace: true })}
+      signInUrl="/sign-in"
+      signUpUrl="/sign-up"
+      signInFallbackRedirectUrl="/workspaces"
+      signUpFallbackRedirectUrl="/workspaces"
+      localization={localization}
+    >
       <ClerkAuthContextProvider>{children}</ClerkAuthContextProvider>
     </ClerkProvider>
   );

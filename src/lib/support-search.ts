@@ -1,3 +1,5 @@
+import { foldText } from './fold-text';
+
 export type SupportCategory =
   | 'WORKSPACES'
   | 'SOURCES'
@@ -182,22 +184,82 @@ export const SUPPORT_SEARCH_ENTRIES: readonly SupportSearchEntry[] = [
     keywords: ['legal', 'refunds', 'terms', 'conditions'],
     to: '/terms',
   },
+  {
+    id: 'refunds',
+    category: 'BILLING',
+    title: 'Refunds and cancellation',
+    description: 'One-time purchases do not renew; refund questions are reviewed case by case.',
+    keywords: ['refund', 'money back', 'cancel', 'charged twice', 'cancellation'],
+    to: '/terms#refunds',
+  },
+  {
+    id: 'access-expiry',
+    category: 'BILLING',
+    title: '30-day access, renewal and upgrades',
+    description: 'What a CORE or MAX purchase grants, what happens at expiry, and how renewing or upgrading works.',
+    keywords: ['expiry', 'expired', 'renew', 'upgrade', 'auto renewal', 'subscription'],
+    to: '/terms#access-window',
+  },
+  {
+    id: 'delete-data',
+    category: 'ACCOUNT',
+    title: 'Deleting data and accounts',
+    description: 'What deleting a Workspace or source does, and how to ask for account removal.',
+    keywords: ['delete account', 'remove data', 'erase', 'retention'],
+    to: '/privacy#retention',
+  },
+  {
+    id: 'providers',
+    category: 'LEGAL',
+    title: 'Third-party providers',
+    description: 'Which providers process data for authentication, AI, storage, payments and hosting.',
+    keywords: ['openai', 'gemini', 'tavily', 'neon', 'razorpay', 'clerk', 'sharing', 'processor'],
+    to: '/privacy#third-party',
+  },
+  {
+    id: 'resume-data',
+    category: 'LEGAL',
+    title: 'Résumé data',
+    description: 'How an uploaded résumé is processed and stored.',
+    keywords: ['resume privacy', 'cv data', 'resume data'],
+    to: '/privacy#career-data',
+  },
+  {
+    id: 'cookies',
+    category: 'LEGAL',
+    title: 'Cookies and tracking',
+    description: 'Which cookies are used to keep you signed in.',
+    keywords: ['cookie', 'tracking', 'analytics'],
+    to: '/privacy#cookies',
+  },
+  {
+    id: 'contact',
+    category: 'SUPPORT',
+    title: 'Email Lumora Support',
+    description: 'Write to a person about your account, a Workspace or billing.',
+    keywords: ['contact', 'email', 'human', 'support team'],
+    to: '/contact#email',
+  },
+  {
+    id: 'about',
+    category: 'SUPPORT',
+    title: 'About Lumora',
+    description: 'How Workspaces and Career Intelligence work.',
+    keywords: ['what is lumora', 'how it works', 'product'],
+    to: '/about',
+  },
 ] as const;
 
-function normalized(value: string): string {
-  return value.trim().toLocaleLowerCase();
-}
-
 export function searchSupportContent(query: string, limit = 6): SupportSearchEntry[] {
-  const normalizedQuery = normalized(query);
+  const normalizedQuery = foldText(query);
   if (!normalizedQuery) return [];
 
   const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
   const scored = SUPPORT_SEARCH_ENTRIES.flatMap((entry, index) => {
-    const title = normalized(entry.title);
-    const description = normalized(entry.description);
-    const category = normalized(entry.category);
-    const keywords = entry.keywords.map(normalized);
+    const title = foldText(entry.title);
+    const description = foldText(entry.description);
+    const category = foldText(entry.category);
+    const keywords = entry.keywords.map(foldText);
     const searchable = [title, description, category, ...keywords].join(' ');
 
     if (!tokens.every((token) => searchable.includes(token))) return [];

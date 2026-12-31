@@ -328,11 +328,11 @@ Every value below is read from `PLAN_LIMITS` in `src/lib/usage/config.ts`. The p
 | Skill Intelligence analyses | 2 | 6 | 15 |
 | Learning Paths | 2 | 6 | 15 |
 
-| Plan | List price | Launch price | Access |
-|---|---:|---:|---|
-| **FREE** | ₹0 | ₹0 | Always free |
-| **CORE** | ₹999 | **₹499** | 30 days, one-time |
-| **MAX** | ₹2,499 | **₹1,499** | 30 days, one-time |
+| Plan | Price | Access |
+|---|---:|---|
+| **FREE** | ₹0 | Always free |
+| **CORE** | **₹499** | 30 days, one-time |
+| **MAX** | **₹1,499** | 30 days, one-time |
 
 **Every capability is available on every plan.** Paid tiers raise how much you can do per window; they never gate a feature.
 

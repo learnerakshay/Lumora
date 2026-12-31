@@ -5,7 +5,7 @@ import {
   checkoutReducer,
   isTerminalState,
 } from '../../lib/payments/checkout-machine';
-import { formatInr, getPlanCard } from '../../lib/payments/pricing-presentation';
+import { formatInr } from '../../lib/payments/pricing-presentation';
 import { launchAmountFor, type PaidPlan } from '../../lib/payments/config';
 import { stackingCopyFor } from '../../lib/payments/access-presentation';
 import { useAuth } from '../AuthProvider';
@@ -65,7 +65,6 @@ export function CheckoutDialog({ isOpen, plan, onClose, onSuccess, currentPlan =
   // a freshly-reopened dialog's own controls).
   const razorpayInstanceRef = useRef<import('./useRazorpayCheckout').RazorpayInstance | null>(null);
 
-  const planCard = getPlanCard(plan);
   const baseAmount = launchAmountFor(plan);
   const displayedAmount = appliedQuote?.finalAmount ?? baseAmount;
   // Purely presentational: which honest sentence to show above the Pay
@@ -357,12 +356,7 @@ export function CheckoutDialog({ isOpen, plan, onClose, onSuccess, currentPlan =
               <div className="rounded-2xl border border-cyan-400/20 bg-gradient-to-br from-cyan-400/[0.07] to-slate-900/40 p-4">
                 <div className="flex items-baseline justify-between">
                   <span className="text-sm font-medium text-slate-200">{plan} plan</span>
-                  <span className="flex items-baseline gap-2">
-                    {planCard.listPriceLabel && (
-                      <span className="text-xs text-slate-500 line-through">{planCard.listPriceLabel}</span>
-                    )}
-                    <span className="font-mono text-2xl font-bold tracking-tight text-white">{formatInr(displayedAmount)}</span>
-                  </span>
+                  <span className="font-mono text-2xl font-bold tracking-tight text-white">{formatInr(displayedAmount)}</span>
                 </div>
                 {stackingCopy && (
                   <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-cyan-200/80">

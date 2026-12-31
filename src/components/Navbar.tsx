@@ -111,6 +111,10 @@ export function Navbar() {
 
   // The Workspace dashboard provides its own authenticated app navigation.
   // Keep the existing header on the learning Workspace route unchanged.
+  // The landing page renders its own header, which also mounts the launcher.
+  if (location.pathname === '/') return null;
+  // So do the public pages, the 404 and sign-in; only the learning-plan and 403 screens still use this one.
+  if (!/^\/(learning\/|unauthorized)/.test(location.pathname)) return null;
   if (location.pathname.startsWith('/workspaces') || location.pathname === '/usage' || location.pathname === '/skills' || location.pathname === '/billing') return null;
 
   // hideOnMobileScroll is only ever set true from within the

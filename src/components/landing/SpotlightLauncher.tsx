@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, type NavigateFunction } from 'react-router-dom';
-import { CreditCard, Radar, Search, Sparkles } from 'lucide-react';
+import { Bug, CreditCard, LifeBuoy, Radar, Search, Sparkles } from 'lucide-react';
 
 interface SpotlightLauncherProps {
   open: boolean;
@@ -15,21 +15,10 @@ interface SpotlightAction {
   run: (navigate: NavigateFunction, pathname: string) => void;
 }
 
-// Lazy-imported so Lenis/GSAP are only downloaded once a jump is actually
-// used — mirrors the identical pattern Navbar.tsx and Footer.tsx already use
-// for their own anchor links.
+// Native scrolling; arriving from another route, the landing page follows the hash itself once it has rendered.
 function goToAnchor(navigate: NavigateFunction, pathname: string, anchorId: string) {
-  const scrollWhenReady = () => {
-    const el = document.getElementById(anchorId);
-    if (!el) return;
-    void import('./LandingSmoothScroll').then(({ scrollToLandingSection }) => scrollToLandingSection(el));
-  };
-  if (pathname !== '/') {
-    navigate(`/#${anchorId}`);
-    window.setTimeout(scrollWhenReady, 150);
-  } else {
-    scrollWhenReady();
-  }
+  if (pathname !== '/') navigate(`/#${anchorId}`);
+  else document.getElementById(anchorId)?.scrollIntoView();
 }
 
 const ACTIONS: SpotlightAction[] = [
@@ -42,8 +31,8 @@ const ACTIONS: SpotlightAction[] = [
   },
   {
     id: 'radar',
-    label: 'Career Competency Radar',
-    hint: 'Role-fit gaps across six skill dimensions',
+    label: 'Career Intelligence',
+    hint: 'Role fit and skill gaps',
     icon: Radar,
     run: (navigate, pathname) => goToAnchor(navigate, pathname, 'career-intelligence'),
   },
@@ -53,6 +42,20 @@ const ACTIONS: SpotlightAction[] = [
     hint: 'FREE, CORE, and MAX side by side',
     icon: CreditCard,
     run: (navigate) => navigate('/pricing'),
+  },
+  {
+    id: 'support',
+    label: 'Help and Support',
+    hint: 'Search help or email Lumora Support',
+    icon: LifeBuoy,
+    run: (navigate) => navigate('/contact'),
+  },
+  {
+    id: 'bug',
+    label: 'Report a Bug',
+    hint: 'Prepare an email draft about a problem',
+    icon: Bug,
+    run: (navigate) => navigate('/report-bug'),
   },
 ];
 
@@ -70,7 +73,9 @@ export function SpotlightLauncher({ open, onOpenChange }: SpotlightLauncherProps
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      // Leave browser shortcuts (Ctrl+Shift+K) and anyone typing in a field alone.
+      const typing = event.target instanceof HTMLElement && event.target.matches('input, textarea, select, [contenteditable]');
+      if ((event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && !typing && event.key.toLowerCase() === 'k') {
         // The Support page has its own visible, route-specific search. Let it
         // own the advertised shortcut instead of opening two search surfaces.
         if (location.pathname === '/contact') return;
@@ -108,6 +113,17 @@ export function SpotlightLauncher({ open, onOpenChange }: SpotlightLauncherProps
     action.run(navigate, location.pathname);
   };
 
+  // It is modal, so Tab stays inside it.
+  const trapTab = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Tab') return;
+    const stops = event.currentTarget.querySelectorAll<HTMLElement>('input, button');
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    if (document.activeElement !== (event.shiftKey ? first : last)) return;
+    event.preventDefault();
+    (event.shiftKey ? last : first)?.focus();
+  };
+
   const handleKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
@@ -134,6 +150,7 @@ export function SpotlightLauncher({ open, onOpenChange }: SpotlightLauncherProps
         aria-modal="true"
         aria-label="Quick launcher"
         onClick={(event) => event.stopPropagation()}
+        onKeyDown={trapTab}
         className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-800/80 bg-[#0d1420]/95 shadow-2xl shadow-black/50 backdrop-blur-xl"
       >
         <div className="flex items-center gap-2.5 border-b border-slate-800/70 px-4 py-3">

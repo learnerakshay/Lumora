@@ -1,42 +1,29 @@
 import React, { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../components/AuthProvider';
-import { AuthWelcomeBoard } from '../components/auth/AuthWelcomeBoard';
-
-// Only a same-origin relative path is a safe post-sign-in destination — a
-// bare "/…" that isn't protocol-relative ("//evil.com") guards against an
-// open redirect via a crafted ?redirect= query value.
-function safeRedirectTarget(raw: string | null): string {
-  if (raw && raw.startsWith('/') && !raw.startsWith('//')) return raw;
-  return '/workspaces';
-}
+import { useLocation } from 'react-router-dom';
+import { SignIn } from '@clerk/clerk-react';
+import { authAppearance } from '../components/auth/authAppearance';
+import { AuthWaiting } from '../components/auth/AuthShell';
+import { returnPathFor, withReturn } from '../components/auth/returnPath';
+import { usePageMeta } from '../components/public/usePageMeta';
 
 export function SignInPage() {
-  const { signInWithProvider, authError, clearError } = useAuth();
-  const [isLoading, setIsLoading] = useState(false);
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const redirectTarget = safeRedirectTarget(searchParams.get('redirect'));
+  const location = useLocation();
+  // Read once: the provider's step paths drop the query and state that carry the destination.
+  const [returnPath] = useState(() => returnPathFor(location));
+  usePageMeta('Sign in — Lumora', 'Sign in to your Lumora Workspaces.', null);
 
-  const handleProviderSignIn = async (provider: 'google' | 'github' | 'email') => {
-    setIsLoading(true);
-    clearError();
-    try {
-      await signInWithProvider(provider, undefined, redirectTarget);
-      navigate(redirectTarget);
-    } catch (err) {
-      // Error handled by AuthProvider
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
+  // The provider's own form: its methods, rules, errors and verification steps are all unchanged.
   return (
-    <AuthWelcomeBoard
-      mode="sign-in"
-      authError={authError}
-      isLoading={isLoading}
-      onAuthenticate={handleProviderSignIn}
+    <SignIn
+      routing="path"
+      path="/sign-in"
+      signUpUrl={withReturn('/sign-up', returnPath)}
+      forceRedirectUrl={returnPath}
+      fallbackRedirectUrl="/workspaces"
+      signUpForceRedirectUrl={returnPath}
+      signUpFallbackRedirectUrl="/workspaces"
+      appearance={authAppearance}
+      fallback={<AuthWaiting mode="sign-in" />}
     />
   );
 }

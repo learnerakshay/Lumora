@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft, Check, Clock3, Copy, Printer } from 'lucide-react';
-import { Footer } from '../landing/Footer';
+import { Link, useLocation } from 'react-router-dom';
+import { Check, ChevronDown, Copy, Printer } from 'lucide-react';
+import { Breadcrumbs, PublicLayout } from '../public/PublicLayout';
+import { SITE_ORIGIN } from '../public/usePageMeta';
 
 interface TocEntry {
   id: string;
@@ -17,136 +18,120 @@ interface LegalPageLayoutProps {
   children: React.ReactNode;
 }
 
-// Shared shell for long-form policy pages (Terms, Privacy). Gives every such
-// page the same header, optional scroll-spy table of contents, readable
-// measure, and site footer — so adding a new legal page is just supplying
-// sections.
-export function LegalPageLayout({ eyebrow, title, description, lastUpdated, toc, children }: LegalPageLayoutProps) {
-  const [activeId, setActiveId] = useState<string | null>(toc?.[0]?.id ?? null);
-  const [linkCopied, setLinkCopied] = useState(false);
+const DOCUMENTS = [
+  { to: '/terms', label: 'Terms of Use' },
+  { to: '/privacy', label: 'Privacy Policy' },
+  { to: '/terms#refunds', label: 'Refunds' },
+];
+
+// Shared shell for long-form policy pages (Terms, Privacy): header, contents, readable measure and print
+// layout. It renders whatever sections it is given and never rewrites their wording.
+export function LegalPageLayout({ title, description, lastUpdated, toc = [], children }: LegalPageLayoutProps) {
+  const { pathname, hash } = useLocation();
+  const [activeId, setActiveId] = useState<string | null>(toc[0]?.id ?? null);
+  const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const url = `${SITE_ORIGIN}${pathname}`;
 
   useEffect(() => {
-    if (!toc || toc.length === 0) return;
+    // Every section in the reading band, not just the ones that changed: the first of them is where you are.
+    const inBand = new Set<string>();
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActiveId(visible[0].target.id);
+        for (const entry of entries) {
+          if (entry.isIntersecting) inBand.add(entry.target.id);
+          else inBand.delete(entry.target.id);
+        }
+        const first = toc.find((section) => inBand.has(section.id));
+        if (first) setActiveId(first.id);
       },
-      { rootMargin: '-96px 0px -70% 0px', threshold: 0 },
+      // The band starts below the header and, on narrow screens, the contents bar.
+      { rootMargin: window.matchMedia('(max-width: 959px)').matches ? '-144px 0px -60% 0px' : '-96px 0px -70% 0px', threshold: 0 },
     );
-    const elements = toc
-      .map((entry) => document.getElementById(entry.id))
-      .filter((el): el is HTMLElement => Boolean(el));
-    elements.forEach((el) => observer.observe(el));
+    toc.forEach((entry) => {
+      const element = document.getElementById(entry.id);
+      if (element) observer.observe(element);
+    });
     return () => observer.disconnect();
   }, [toc]);
 
-  const handleCopyLink = async () => {
+  // The address already names a section: mark it at once, even one too near the end to reach the reading band.
+  useEffect(() => {
+    const named = toc.find((section) => section.id === hash.slice(1));
+    if (named) setActiveId(named.id);
+  }, [hash, toc]);
+
+  const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
-      setLinkCopied(true);
-      setTimeout(() => setLinkCopied(false), 2000);
+      await navigator.clipboard.writeText(url);
+      setCopy('copied');
+      setTimeout(() => setCopy('idle'), 2500);
     } catch {
-      // Clipboard access can fail (permissions, insecure context); the URL
-      // is still visible in the address bar as a fallback.
+      setCopy('failed');
     }
   };
 
+  const links = (close?: boolean) => (
+    <ol>
+      {toc.map((entry) => (
+        <li key={entry.id}>
+          <Link
+            to={`${pathname}#${entry.id}`}
+            aria-current={activeId === entry.id ? 'location' : undefined}
+            onClick={close ? (event) => event.currentTarget.closest('details')?.removeAttribute('open') : undefined}
+          >
+            {entry.label}
+          </Link>
+        </li>
+      ))}
+    </ol>
+  );
+
   return (
-    <main className="relative min-h-screen overflow-x-hidden bg-black text-[#f0f4f8]">
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-black" />
-      <div aria-hidden="true" className="dashboard-starfield pointer-events-none fixed inset-0 -z-10 opacity-30" />
+    <PublicLayout title={`${title} — Lumora`} description={description ?? title} path={pathname}>
+      <div className="lp-page">
+        <Breadcrumbs trail={[{ label: title }]} />
 
-      <div className="relative z-10 mx-auto max-w-5xl px-4 pb-20 pt-14 sm:px-6 lg:px-8">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-1.5 text-xs font-medium text-slate-300 backdrop-blur-md transition-all hover:border-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Lumora
-        </Link>
-
-        <header className="mt-6 max-w-2xl space-y-3">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-cyan-400">{eyebrow}</p>
-          <h1 className="bg-gradient-to-r from-white via-cyan-200 to-blue-400 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl">
-            {title}
-          </h1>
-          {description && <p className="text-sm leading-7 text-slate-400">{description}</p>}
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            {lastUpdated && (
-              <span className="flex w-fit items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900/80 px-3 py-1 text-xs text-slate-400 shadow-md">
-                <Clock3 className="h-3 w-3" /> Last updated {lastUpdated}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900/80 px-3 py-1 text-xs text-slate-400 shadow-md transition-colors hover:text-cyan-300"
-            >
-              <Printer className="h-3 w-3" /> Print document
+        <header className="lp-legalhead">
+          <h1 className="lp-h1">{title}</h1>
+          {description && <p className="lp-lead">{description}</p>}
+          {lastUpdated && <p className="lp-updated">Last updated {lastUpdated}</p>}
+          <div className="lp-row">
+            <button type="button" className="lp-tool" onClick={() => window.print()}>
+              <Printer size={16} aria-hidden="true" /> Print document
             </button>
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900/80 px-3 py-1 text-xs text-slate-400 shadow-md transition-colors hover:text-cyan-300"
-            >
-              {linkCopied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
-              {linkCopied ? 'Link copied!' : 'Copy page link'}
+            <button type="button" className="lp-tool" onClick={() => void copyLink()}>
+              {copy === 'copied' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+              {copy === 'copied' ? 'Link copied' : 'Copy page link'}
             </button>
+            {DOCUMENTS.filter((document) => document.to !== pathname).map((document) => (
+              <Link key={document.to} to={document.to} className="lp-tool">{document.label}</Link>
+            ))}
+            <p className="lp-copyfallback" role="status">{copy === 'failed' ? `Copying was blocked. The address is ${url}` : ''}</p>
           </div>
         </header>
 
-        <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[240px_minmax(0,1fr)]">
-          {toc && toc.length > 0 && (
-            <nav aria-label="Table of contents" className="hidden lg:block">
-              <div className="sticky top-24 max-h-[calc(100vh-8rem)] space-y-1 overflow-y-auto rounded-2xl border border-slate-800/80 bg-slate-900/60 p-5 shadow-xl backdrop-blur-xl">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">On this page</p>
-                {toc.map((entry) => {
-                  const isActive = activeId === entry.id;
-                  return (
-                    <a
-                      key={entry.id}
-                      href={`#${entry.id}`}
-                      aria-current={isActive ? 'true' : undefined}
-                      className={`block rounded-r-lg border-l-2 py-1 pl-3 text-xs transition-all ${
-                        isActive
-                          ? 'border-cyan-400 bg-cyan-950/30 font-medium text-cyan-300'
-                          : 'border-transparent text-slate-400 hover:text-sky-300'
-                      }`}
-                    >
-                      {entry.label}
-                    </a>
-                  );
-                })}
-              </div>
-            </nav>
-          )}
-
-          <article className="min-w-0 space-y-8 rounded-2xl border border-slate-800/80 bg-[#101621]/90 p-6 shadow-2xl backdrop-blur-2xl sm:p-8">
-            {toc && toc.length > 0 && (
-              <details className="rounded-xl border border-slate-800/70 bg-[#101826]/80 p-3 lg:hidden">
-                <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wider text-slate-400 [&::-webkit-details-marker]:hidden">
-                  On this page
+        <div className="lp-legal">
+          {toc.length > 0 && (
+            <>
+              <nav className="lp-toc" aria-label="Table of contents">
+                <p aria-hidden="true">On this page</p>
+                {links()}
+              </nav>
+              <details className="lp-tocm">
+                <summary>
+                  <span>
+                    On this page
+                    <small>{toc.find((entry) => entry.id === activeId)?.label}</small>
+                  </span>
+                  <ChevronDown size={18} aria-hidden="true" />
                 </summary>
-                <div className="mt-2 space-y-1">
-                  {toc.map((entry) => (
-                    <a key={entry.id} href={`#${entry.id}`} className="block rounded-md px-1 py-1.5 text-xs text-slate-400 hover:text-sky-300">
-                      {entry.label}
-                    </a>
-                  ))}
-                </div>
+                <nav aria-label="Contents">{links(true)}</nav>
               </details>
-            )}
-            {children}
-          </article>
+            </>
+          )}
+          <article className="lp-prose">{children}</article>
         </div>
       </div>
-
-      <div className="relative z-10 overflow-hidden border-t border-slate-800/40">
-        <Footer />
-      </div>
-    </main>
+    </PublicLayout>
   );
 }

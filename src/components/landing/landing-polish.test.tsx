@@ -4,10 +4,8 @@ import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
-import { Footer } from './Footer';
 import { LumoraBrand } from './LumoraBrand';
-import { LANDING_FEATURES } from './landing-content';
-import { LegalPage } from '../../pages/LegalPage';
+import { MidnightFooter } from './midnight/MidnightFooter';
 import { SUPPORT_EMAIL_LABEL, SUPPORT_MAILTO, buildSupportMailto, resolveSupportEmailDestination } from '../../lib/support-config';
 import { SUPPORT_SEARCH_ENTRIES, searchSupportContent } from '../../lib/support-search';
 
@@ -19,23 +17,10 @@ function renderWithRouter(node: React.ReactNode): string {
   return renderToStaticMarkup(<MemoryRouter>{node}</MemoryRouter>);
 }
 
-test('feature grid is curated to five hierarchical entries with consolidated ingestion', () => {
-  assert.equal(LANDING_FEATURES.length, 5);
-  assert.deepEqual(LANDING_FEATURES.map(({ id }) => id), ['chat', 'citations', 'ingestion', 'privacy', 'streaming']);
-  assert.equal(LANDING_FEATURES.filter(({ variant }) => variant === 'hero').length, 2);
-  assert.equal(LANDING_FEATURES.filter(({ variant }) => variant === 'supporting').length, 3);
-  LANDING_FEATURES.forEach((feature) => {
-    assert.ok(feature.icon);
-    assert.ok(feature.title.length > 0);
-    assert.ok(feature.description.length > 0);
-  });
-  assert.match(LANDING_FEATURES.find(({ id }) => id === 'ingestion')?.description || '', /PDFs.*websites.*YouTube.*plain text/i);
-});
-
 test('footer legal links resolve to dedicated routes', () => {
-  const html = renderWithRouter(<Footer />);
-  assert.match(html, />Overview</);
-  assert.match(html, />Features</);
+  const html = renderWithRouter(<MidnightFooter />);
+  assert.match(html, />How it works</);
+  assert.match(html, />Evidence</);
   assert.match(html, /href="\/pricing"/);
   assert.match(html, /href="\/faq"/);
   assert.match(html, /href="\/about"/);
@@ -47,7 +32,7 @@ test('footer legal links resolve to dedicated routes', () => {
 });
 
 test('public footer no longer exposes health diagnostics or engineering architecture', () => {
-  const html = renderWithRouter(<Footer />);
+  const html = renderWithRouter(<MidnightFooter />);
   const removedStatusLabel = ['All Systems', 'Operational'].join(' ');
   const removedArchitectureLabel = ['View Engineering', 'Architecture'].join(' ');
   assert.equal(html.includes(removedStatusLabel), false);
@@ -69,12 +54,25 @@ test('support search ranks real YouTube and billing destinations and returns an 
   assert.deepEqual(searchSupportContent('definitely-not-a-lumora-topic'), []);
   assert.ok(searchSupportContent('source').length <= 6);
 
-  const knownDestinations = new Set([
-    '/faq', '/workspaces', '/report-bug', '/skills', '/usage', '/pricing', '/billing', '/sign-in', '/privacy', '/terms',
-  ]);
+  // Every destination is a route App.tsx declares, and every #fragment is an id that page really renders.
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const app = read('../../App.tsx');
+  const anchorSources: Record<string, string> = {
+    '/faq': read('../../pages/FaqPage.tsx') + read('../../lib/faq-content.ts'),
+    '/terms': read('../../pages/TermsPage.tsx'),
+    '/privacy': read('../../pages/PrivacyPage.tsx'),
+    '/contact': read('../../pages/ContactPage.tsx'),
+  };
   for (const entry of SUPPORT_SEARCH_ENTRIES) {
-    assert.ok(knownDestinations.has(entry.to.split('#')[0]), `unexpected support destination: ${entry.to}`);
+    const [route, hash] = entry.to.split('#');
+    // The entry pages are catch-alls (`/sign-in/*`), which still serve their bare path.
+    assert.ok(app.includes(`path="${route}"`) || app.includes(`path="${route}/*"`), `unknown support destination: ${entry.to}`);
+    if (!hash) continue;
+    const id = hash.replace(/^faq-/, '');
+    assert.match(anchorSources[route] ?? '', new RegExp(`id(=|: )['"]${id}['"]`), `missing anchor: ${entry.to}`);
   }
+  assert.ok(searchSupportContent('refund').some(({ to }) => to === '/terms#refunds'));
+  assert.equal(searchSupportContent('resume data')[0]?.to, '/privacy#career-data');
 });
 
 test('support search keyboard and mouse interactions are wired to real navigation', () => {
@@ -109,15 +107,4 @@ test('public branding uses the restrained Workspace description', () => {
   const html = renderWithRouter(<LumoraBrand compact />);
   assert.match(html, /AI Knowledge Workspace/);
   assert.doesNotMatch(html, /Knowledge OS|Operating System/);
-});
-
-test('legal stub renders real content and a route back to Lumora', () => {
-  const html = renderWithRouter(
-    <LegalPage eyebrow="Lumora policies" title="Privacy">
-      <p>Workspace data remains private.</p>
-    </LegalPage>,
-  );
-  assert.match(html, /<h1[^>]*>Privacy<\/h1>/);
-  assert.match(html, /Workspace data remains private/);
-  assert.match(html, /href="\/"/);
 });

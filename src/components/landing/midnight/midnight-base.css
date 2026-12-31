@@ -1,0 +1,387 @@
+/* Midnight Spectrum: fonts, tokens, shared controls, header and footer. Used by the landing page and the
+   public pages; every rule is scoped to .midnight (or keyed on it), so the signed-in app is untouched. */
+
+/* Fonts: SIL OFL, licences beside the files in public/landing/fonts/. */
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/landing/fonts/dm-sans-latin.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/landing/fonts/dm-sans-latin-ext.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/landing/fonts/fraunces-italic-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DM Mono';
+  src: url('/landing/fonts/dm-mono-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Metric-matched stand-ins so the swap does not move the layout. */
+@font-face {
+  font-family: 'DM Sans Fallback';
+  src: local('Arial');
+  font-weight: 400 500;
+  size-adjust: 103%; /* measured against DM Sans 400: +1.5% to +6% */
+  ascent-override: 96.1%;
+  descent-override: 30.1%;
+  line-gap-override: 0%;
+}
+
+/* Bold needs its own face: Arial's synthetic bold sets about 12% narrower than DM Sans 700. */
+@font-face {
+  font-family: 'DM Sans Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 600 700;
+  size-adjust: 101.5%;
+  ascent-override: 97.5%;
+  descent-override: 30.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Fraunces Fallback';
+  src: local('Georgia Italic'), local('Georgia-Italic');
+  font-style: italic;
+  size-adjust: 81%; /* measured: Fraunces italic sets 0.80 to 0.82 of Georgia italic's width */
+  ascent-override: 121%;
+  descent-override: 32%;
+  line-gap-override: 0%;
+}
+
+.midnight {
+  --mn-deep: #0d1829;
+  --mn-base: #101d30;
+  --mn-alt: #132033;
+  --mn-surface-low: #1b2c41;
+  --mn-surface: #1e3048;
+  --mn-text: #edf5ff;
+  --mn-text-2: #becde0;
+  --mn-cyan: #60bfff;
+  --mn-ice: #75cfff;
+  --mn-pale: #abe4ff;
+  --mn-glacier: #b2ecff;
+  --mn-aqua: #71e8df;
+  --mn-mint: #80e7c6;
+  --mn-border: #375373;
+  --mn-border-strong: #678bb6; /* interactive boundaries: 3:1 or better on navy */
+  --mn-ink: #13233a;
+
+  --mn-s4: 4px;
+  --mn-s8: 8px;
+  --mn-s12: 12px;
+  --mn-s16: 16px;
+  --mn-s20: 20px;
+  --mn-s24: 24px;
+  --mn-s32: 32px;
+  --mn-s40: 40px;
+  --mn-s48: 48px;
+  --mn-s64: 64px;
+  --mn-s80: 80px;
+  --mn-s96: 96px;
+  --mn-s120: 120px;
+  --mn-s144: 144px;
+
+  --mn-r-button: 8px;
+  --mn-r-source: 13px;
+  --mn-r-panel: 14px;
+  --mn-r-bento: 16px;
+  --mn-r-cinema: 18px;
+
+  --mn-font-ui: 'DM Sans', 'DM Sans Fallback', system-ui, sans-serif;
+  --mn-font-editorial: 'Fraunces', 'Fraunces Fallback', Georgia, serif;
+  --mn-font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-mono: var(--mn-font-mono); /* Tailwind font-mono inside reused brand and pricing components */
+  /* The shared checkout dialog is written in Tailwind cyan; on these pages it takes the Midnight blue. */
+  --color-cyan-200: #abe4ff;
+  --color-cyan-300: #72c9ff;
+  --color-cyan-400: #60bfff;
+  --ring: var(--mn-ice); /* global :focus-visible colour from index.css */
+
+  --mn-gutter: clamp(18px, 5.1vw, 84px);
+  --mn-page: 1392px;
+  --mn-section: clamp(56px, 9vw, 144px);
+  --mn-header: 65px;
+  --mn-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+
+  min-height: 100vh;
+  overflow-x: clip; /* clip, not hidden: hidden would break the sticky header */
+  color: var(--mn-text);
+  font-family: var(--mn-font-ui);
+  background: linear-gradient(135deg, #121f32 0%, #1a2a3f 45%, #142136 80%, #14243a 100%);
+}
+
+@media (min-width: 64em) {
+  .midnight { --mn-header: 77px; }
+}
+
+html:has(.midnight),
+html:has(.midnight) body { background-color: #0d1829; }
+/* The page grows after first paint; reserving the scrollbar stops that from nudging it sideways. */
+html:has(.midnight) { scrollbar-gutter: stable; }
+.mn-load-error { display: grid; justify-items: start; gap: var(--mn-s12); padding-block: var(--mn-s48); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.midnight) { scroll-behavior: smooth; }
+}
+
+.midnight [id] { scroll-margin-top: var(--mn-header); }
+.midnight main:focus { outline: none; } /* focus target of the skip link, not a control */
+
+.mn-skip {
+  position: absolute;
+  top: -80px;
+  left: var(--mn-s12);
+  z-index: 60;
+  padding: var(--mn-s12) var(--mn-s16);
+  border-radius: var(--mn-r-button);
+  background: var(--mn-pale);
+  color: var(--mn-ink);
+  font-weight: 700;
+}
+.mn-skip:focus { top: var(--mn-s12); }
+
+/* ---------- shared pieces ---------- */
+
+.mn-em {
+  font-family: var(--mn-font-editorial);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+
+.mn-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #75d9ff;
+  box-shadow: 0 0 0 4px rgba(114, 191, 255, 0.13), 0 0 15px rgba(94, 170, 255, 0.44);
+}
+
+.mn-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--mn-s12);
+  margin: 0 0 var(--mn-s20);
+  color: #9bceff;
+  font: 400 0.75rem/1.4 var(--mn-font-mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.mn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mn-s8);
+  min-height: 48px;
+  padding: var(--mn-s12) 23px;
+  border: 1px solid transparent;
+  border-radius: var(--mn-r-button);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  transition: transform 120ms var(--mn-ease), box-shadow 180ms var(--mn-ease), background-color 180ms var(--mn-ease);
+}
+.mn-btn:active { transform: scale(0.97); }
+.mn-btn--primary {
+  background: linear-gradient(130deg, #61b7fb, #a6e3ff);
+  color: var(--mn-ink);
+  box-shadow: 0 4px 24px rgba(70, 155, 255, 0.22);
+}
+.mn-btn--primary:hover { box-shadow: 0 6px 30px rgba(70, 155, 255, 0.4); }
+.mn-btn--secondary { border-color: var(--mn-border-strong); color: #e0efff; }
+.mn-btn--secondary:hover { background: rgba(103, 139, 182, 0.16); }
+
+/* ---------- header ---------- */
+
+.mn-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom: 1px solid rgba(82, 115, 158, 0.16);
+  background: rgba(16, 28, 44, 0.92);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.mn-header__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--mn-s16);
+  height: calc(var(--mn-header) - 1px);
+  padding-inline: var(--mn-gutter);
+}
+.mn-brand { display: inline-flex; align-items: center; min-height: 44px; border-radius: var(--mn-r-button); }
+.mn-nav { display: none; }
+.mn-nav a,
+.mn-header__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: #d7e4f4;
+  font-size: 0.875rem;
+  transition: color 180ms var(--mn-ease);
+}
+.mn-nav a:hover,
+.mn-header__link:hover { color: var(--mn-pale); }
+.mn-nav a[aria-current] {
+  color: var(--mn-pale);
+  background: linear-gradient(var(--mn-ice), var(--mn-ice)) center bottom 8px / 100% 1px no-repeat;
+}
+/* page progress along the header's top edge, driven by the scroll position itself */
+.mn-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .mn-progress {
+    position: absolute;
+    inset: 0 0 auto;
+    display: block;
+    height: 2px;
+    background: linear-gradient(90deg, #4f8bff, var(--mn-ice) 55%, var(--mn-aqua));
+    transform-origin: left;
+    animation: mn-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes mn-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.mn-header__actions { display: flex; align-items: center; gap: var(--mn-s8); margin-left: auto; }
+.mn-header .mn-desktop { display: none; } /* two classes: must beat .mn-icon-btn */
+.mn-icon-btn {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--mn-r-button);
+  color: #d7e4f4;
+  cursor: pointer;
+  transition: transform 120ms var(--mn-ease), background-color 180ms var(--mn-ease);
+}
+.mn-icon-btn:hover { background: rgba(103, 139, 182, 0.16); }
+.mn-icon-btn:active { transform: scale(0.95); }
+.mn-toggle { border: 1px solid var(--mn-border-strong); }
+.mn-header .mn-btn { min-height: 44px; padding: var(--mn-s8) var(--mn-s12); font-size: 0.8125rem; white-space: nowrap; }
+/* Phones show the mark and name only; the descriptor does not fit beside the CTA. */
+.mn-brand .lumora-brand .uppercase { display: none; }
+
+.mn-menu {
+  position: absolute; /* overlays the page, so opening it never moves a scroll target */
+  top: 100%;
+  right: 0;
+  left: 0;
+  display: grid;
+  gap: var(--mn-s4);
+  max-height: calc(100dvh - var(--mn-header));
+  overflow-y: auto;
+  padding: var(--mn-s8) var(--mn-gutter) var(--mn-s20);
+  border-top: 1px solid rgba(82, 115, 158, 0.24);
+  background: #101c2c;
+}
+.mn-menu[hidden] { display: none; }
+.mn-menu a,
+.mn-menu button {
+  display: flex;
+  align-items: center;
+  gap: var(--mn-s12);
+  width: 100%;
+  min-height: 48px;
+  padding-inline: var(--mn-s12);
+  border-radius: var(--mn-r-button);
+  color: var(--mn-text);
+  font-size: 1.0625rem;
+  text-align: left;
+  cursor: pointer;
+}
+.mn-menu a:hover,
+.mn-menu button:hover { background: rgba(103, 139, 182, 0.16); }
+
+@media (min-width: 640px) {
+  .mn-brand .lumora-brand .uppercase { display: block; }
+  .mn-header .mn-btn { padding-inline: var(--mn-s16); font-size: 0.875rem; }
+}
+@media (min-width: 64em) {
+  .mn-header__bar { gap: var(--mn-s24); }
+  .mn-nav { display: flex; gap: clamp(24px, 2.6vw, 40px); margin-left: auto; }
+  .mn-header__actions { gap: var(--mn-s16); }
+  .mn-header .mn-desktop { display: inline-flex; }
+  .mn-header .mn-icon-btn.mn-desktop { display: inline-grid; }
+  .mn-toggle,
+  .mn-menu { display: none; }
+}
+
+@media (max-width: 17em) {
+  .mn-header__bar .mn-btn { display: none; }
+}
+@media (max-width: 359px) {
+  .mn-header__bar { gap: var(--mn-s8); }
+  .mn-header .mn-btn { padding-inline: var(--mn-s8); font-size: 0.75rem; }
+}
+
+/* narrowest desktop header: signed-in actions need the room the tagline takes */
+.mn-nav a,
+.mn-header__link { white-space: nowrap; }
+@media (min-width: 64em) and (max-width: 74.9375em) {
+  .mn-brand .lumora-brand .uppercase { display: none; }
+}
+
+.mn-container { max-width: var(--mn-page); margin-inline: auto; }
+
+/* ---------- footer ---------- */
+
+.mn-footer { padding: var(--mn-s48) var(--mn-gutter) var(--mn-s24); background: #111e30; font-size: 0.875rem; }
+.mn-footer__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--mn-s32) var(--mn-s24); }
+.mn-footer__brand { grid-column: 1 / -1; }
+.mn-footer h2 { margin: 0 0 var(--mn-s8); font-size: 0.875rem; font-weight: 700; }
+.mn-footer ul { margin: 0; padding: 0; list-style: none; }
+.mn-footer li a,
+.mn-footer__end a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; color: #b6c9e3; }
+.mn-footer a:hover { color: var(--mn-pale); }
+.mn-footer__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mn-s12);
+  margin-top: var(--mn-s32);
+  padding-top: var(--mn-s16);
+  border-top: 1px solid rgba(101, 139, 183, 0.24);
+  color: #a9bdd6;
+}
+@media (min-width: 760px) {
+  .mn-footer__grid { grid-template-columns: 1.6fr 1fr 1fr 1fr; }
+  .mn-footer__brand { grid-column: auto; }
+}
+
+/* High contrast: gradients survive forced colours and would sit under system-coloured text. */
+@media (forced-colors: active) {
+  .midnight,
+  .midnight *,
+  .midnight *::before,
+  .midnight *::after { background-image: none !important; }
+  .mn-nav a[aria-current] { text-decoration: underline; text-underline-offset: 8px; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .mn-header { background: #142338; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

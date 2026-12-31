@@ -30,11 +30,10 @@ test('every plan card limit block matches PLAN_LIMITS exactly', () => {
   }
 });
 
-test('FREE renders as zero with no list price and no badge', () => {
+test('FREE renders as zero with no badge', () => {
   const free = getPlanCard('FREE');
   assert.equal(free.isPaid, false);
   assert.equal(free.priceLabel, formatInr(0));
-  assert.equal(free.listPriceLabel, null);
   assert.equal(free.badge, null);
   assert.equal(free.accessDays, null);
 });
@@ -44,16 +43,15 @@ test('paid plan prices derive from PLAN_PRICING_PAISE, not a literal', () => {
     const card = getPlanCard(plan);
     assert.equal(card.isPaid, true);
     assert.equal(card.priceLabel, formatInr(PLAN_PRICING_PAISE[plan].launchAmount));
-    assert.equal(card.listPriceLabel, formatInr(PLAN_PRICING_PAISE[plan].listAmount));
     assert.equal(card.accessDays, PLAN_ACCESS_DAYS_DEFAULT);
   }
 });
 
-test('CORE and only CORE is badged Most popular', () => {
+test('CORE and only CORE is badged Recommended, and nothing claims popularity', () => {
   const badged = PRICING_PLANS.filter((card) => card.badge !== null);
   assert.equal(badged.length, 1);
   assert.equal(badged[0].plan, 'CORE');
-  assert.equal(badged[0].badge, 'Most popular');
+  assert.equal(badged[0].badge, 'Recommended');
 });
 
 test('LIMIT_COMPARISON_ROWS has exactly one row per metered action, values matching PLAN_LIMITS', () => {

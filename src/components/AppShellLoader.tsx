@@ -7,8 +7,11 @@ import { LumoraBrand } from './landing/LumoraBrand';
 // tiny, dependency-free component (no Three.js/GSAP/Lenis) so it never adds
 // weight to the very bundle it is standing in for.
 export function AppShellLoader({ label = 'Loading Lumora…' }: { label?: string }) {
+  // Match the page being loaded: navy for public and entry pages, the app's near-black for signed-in screens.
+  const signedInApp = /^\/(workspaces|usage|billing|skills|learning)/.test(window.location.pathname);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0b0f17]">
+    <div className={`flex min-h-screen items-center justify-center ${signedInApp ? 'bg-[#0b0f17]' : 'bg-[#0d1829]'}`}>
       <div className="flex flex-col items-center gap-4">
         <LumoraBrand markOnly />
         <div className="flex items-center space-x-3 text-slate-400">

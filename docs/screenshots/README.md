@@ -226,5 +226,3 @@ Verify:
 - [ ] Screenshot claims match current repository behavior
 
 ---
-
-Legacy captures from an earlier documentation pass remain in [`assets/screenshots/`](../../assets/screenshots) and are no longer referenced by the root README.

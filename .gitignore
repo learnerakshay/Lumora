@@ -7,3 +7,20 @@ coverage/
 .env
 .env*
 !.env.example
+
+# Local review evidence, browser traces and test output (traces can carry auth tokens)
+design/phase-*-review/
+playwright-report/
+test-results/
+trace*.json.gz
+*.trace.json.gz
+*.har
+
+# Local tool state
+.impeccable/
+.codex/
+.aider*
+tmp/
+
+# Office lock files
+~$*

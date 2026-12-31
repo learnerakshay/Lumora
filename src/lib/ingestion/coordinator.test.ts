@@ -130,15 +130,19 @@ test('long YouTube acquisition maintains its persisted processing lease', async 
   let finish!: () => void;
   const pending = new Promise<void>((resolve) => { finish = resolve; });
   let heartbeats = 0;
+  let renewed!: () => void;
+  const renewedTwice = new Promise<void>((resolve) => { renewed = resolve; });
   const operation = runWithPeriodicHeartbeat(
     async () => {
       await pending;
       return 'complete';
     },
-    async () => { heartbeats += 1; },
+    async () => { if (++heartbeats === 2) renewed(); },
     5,
   );
-  await new Promise((resolve) => setTimeout(resolve, 18));
+  // Wait for the second renewal itself: Windows timers tick about every 16 ms, so a fixed sleep is a coin toss.
+  const gaveUp = new Promise<void>((resolve) => setTimeout(resolve, 2000).unref());
+  await Promise.race([renewedTwice, gaveUp]);
   finish();
   assert.equal(await operation, 'complete');
   assert.ok(heartbeats >= 2);

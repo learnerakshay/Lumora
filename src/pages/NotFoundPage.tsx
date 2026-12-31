@@ -1,38 +1,34 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Compass, Home } from 'lucide-react';
-import { ErrorPage } from '../components/shared/ErrorPage';
 import { useAuth } from '../components/AuthProvider';
+import { PublicLayout } from '../components/public/PublicLayout';
 
 export function NotFoundPage() {
   const { isSignedIn } = useAuth();
 
   return (
-    <ErrorPage
-      code="404"
-      icon={Compass}
-      eyebrow="Error 404"
-      title="This page doesn't exist"
-      description="The page you're looking for may have moved, or the link might be out of date."
-      actions={
-        <>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 rounded-lg bg-sky-400 px-4 py-2.5 text-xs font-semibold text-slate-950 shadow-md shadow-sky-500/20 transition-all hover:bg-sky-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
-          >
-            <Home className="h-3.5 w-3.5" />
-            Return Home
-          </Link>
-          {isSignedIn && (
-            <Link
-              to="/workspaces"
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/70 px-4 py-2.5 text-xs font-semibold text-slate-200 transition-colors hover:border-sky-700/70 hover:text-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-            >
-              Open Workspaces
-            </Link>
-          )}
-        </>
-      }
-    />
+    <PublicLayout title="Page not found — Lumora" description="This Lumora page does not exist." path={null}>
+      <div className="lp-page lp-missing">
+        {/* A constellation with one point that never connected. */}
+        <svg className="lp-lost" viewBox="0 0 240 96" aria-hidden="true" focusable="false">
+          <path d="M20 66 62 30 108 52 150 24" />
+          <path d="M62 30 74 76 108 52" />
+          <path className="lp-lost__gap" d="M150 24 214 58" />
+          {[[20, 66], [62, 30], [108, 52], [150, 24], [74, 76]].map(([x, y]) => (
+            <circle key={`${x}-${y}`} cx={x} cy={y} r="3.5" />
+          ))}
+          <circle className="lp-lost__point" cx="214" cy="58" r="4.5" />
+        </svg>
+        <h1 className="lp-h1">
+          This page doesn’t <em className="mn-em">exist.</em>
+        </h1>
+        <p>It may have moved, or the link might be out of date (error 404).</p>
+        <div className="lp-row">
+          <Link to="/" className="mn-btn mn-btn--primary">Return home</Link>
+          <Link to="/contact" className="mn-btn mn-btn--secondary">Get help</Link>
+          {isSignedIn && <Link to="/workspaces" className="mn-btn mn-btn--secondary">Open Workspaces</Link>}
+        </div>
+      </div>
+    </PublicLayout>
   );
 }

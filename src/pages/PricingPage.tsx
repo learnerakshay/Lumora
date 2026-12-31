@@ -1,54 +1,23 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown } from 'lucide-react';
 import { useAuth } from '../components/AuthProvider';
 import { useAccess } from '../components/payments/AccessProvider';
 import { CheckoutDialog } from '../components/payments/CheckoutDialog';
 import { PricingCards } from '../components/pricing/PricingCards';
 import { PlanComparisonTable } from '../components/pricing/PlanComparisonTable';
-import { Footer } from '../components/landing/Footer';
-import { ACCESS_TERMS_LABEL, USAGE_WINDOW_LABEL } from '../lib/payments/pricing-presentation';
-import { PLAN_ACCESS_DAYS_DEFAULT } from '../lib/payments/config';
-import type { PaidPlan } from '../lib/payments/config';
-import '../components/landing/landing-motion.css';
+import { FaqList } from '../components/public/FaqList';
+import { Breadcrumbs, PublicLayout } from '../components/public/PublicLayout';
+import { FAQ_GROUPS } from '../lib/faq-content';
+import { USAGE_WINDOW_HOURS } from '../lib/payments/pricing-presentation';
+import { PLAN_PRICING_PAISE, PLAN_ACCESS_DAYS_DEFAULT, type PaidPlan } from '../lib/payments/config';
+import { PLAN_LIMITS } from '../lib/usage/config';
 
-const FAQ_ITEMS: Array<{ question: string; answer: React.ReactNode }> = [
-  {
-    question: `What does "${PLAN_ACCESS_DAYS_DEFAULT} days access" mean?`,
-    answer: `CORE and MAX are one-time purchases, not subscriptions. Paying once unlocks the plan's limits for ${PLAN_ACCESS_DAYS_DEFAULT} days from purchase — there's no recurring charge and nothing renews automatically.`,
-  },
-  {
-    question: 'What happens when my access expires?',
-    answer:
-      'You automatically drop back to FREE limits (or to a lower plan if you still have unexpired access to it). Your Workspaces, sources, and history are never deleted — only the higher usage capacity ends.',
-  },
-  {
-    question: 'If I renew early, do I lose my remaining days?',
-    answer:
-      "No. Renewing the same plan before it expires adds the new 30 days on top of your remaining time — you never lose access you've already paid for.",
-  },
-  {
-    question: 'What happens if I upgrade from CORE to MAX?',
-    answer:
-      'MAX access starts immediately for 30 days. Your remaining CORE days are preserved underneath and resume automatically if your MAX access ends first.',
-  },
-  {
-    question: 'Is this a subscription? Will I be charged again automatically?',
-    answer: `No. ${ACCESS_TERMS_LABEL}. There is no auto-renewal, no card stored for future charges, and nothing to cancel.`,
-  },
-  {
-    question: 'What if I need a refund?',
-    answer: (
-      <>
-        Reach out at{' '}
-        <Link to="/contact" className="text-cyan-300 underline decoration-cyan-500/40 underline-offset-4 hover:text-cyan-200">
-          our contact page
-        </Link>{' '}
-        and we'll help directly.
-      </>
-    ),
-  },
-];
+// The reason behind "Recommended", worked out from the real prices and limits so it cannot go stale.
+const CORE_TIMES_FREE = Math.round(PLAN_LIMITS.CORE.CHAT / PLAN_LIMITS.FREE.CHAT);
+const MAX_TIMES_CORE_PRICE = Math.round(PLAN_PRICING_PAISE.MAX.launchAmount / PLAN_PRICING_PAISE.CORE.launchAmount);
+
+// The same answers /faq gives about plans, payments and refunds.
+const PLAN_QUESTIONS = FAQ_GROUPS.find((group) => group.id === 'plans')!.entries;
 
 export function PricingPage() {
   const { isSignedIn } = useAuth();
@@ -56,46 +25,47 @@ export function PricingPage() {
   const [checkoutPlan, setCheckoutPlan] = useState<PaidPlan | null>(null);
 
   return (
-    <main className="landing-experience relative min-h-screen overflow-x-hidden bg-[#0b0f17] text-[#f0f4f8]">
-      <div className="relative z-10 px-4 pb-16 pt-16 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-6xl space-y-11">
-          <div className="mx-auto max-w-3xl space-y-3.5 text-center">
-            <div className="inline-flex items-center space-x-2 rounded-full border border-slate-800 bg-slate-900 px-3 py-1 font-mono text-xs uppercase tracking-wider text-sky-400">
-              <span>Pricing</span>
-            </div>
-            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-6xl">Simple, one-time pricing</h1>
-            <p className="text-sm text-slate-400 sm:text-base">
-              Every meaningful difference between FREE, CORE, and MAX — no guessing. Limits reset {USAGE_WINDOW_LABEL}.
-            </p>
-          </div>
+    <PublicLayout
+      title="Pricing — Lumora"
+      description={`FREE, CORE and MAX plans for Lumora: limits, one-time ${PLAN_ACCESS_DAYS_DEFAULT}-day access and how renewal works.`}
+      path="/pricing"
+    >
+      <div className="lp-page lp-pricing">
+        <Breadcrumbs trail={[{ label: 'Pricing' }]} />
 
-          <PricingCards currentPlan={isSignedIn ? access.plan : null} onSelectPaid={setCheckoutPlan} />
-          <PlanComparisonTable />
+        <header className="lp-head lp-head--center">
+          <h1 className="lp-h1">
+            {/* On its own line on phones, so the fallback font and the web font break in the same place. */}
+            Simple, <span className="lp-keep"><em className="mn-em">one-time</em> pricing</span>
+          </h1>
+          <p className="lp-lead">
+            Every plan has every feature. Paying raises your allowances for {PLAN_ACCESS_DAYS_DEFAULT} days, with
+            nothing that renews by itself.
+          </p>
+        </header>
 
-          <section aria-labelledby="pricing-faq-title" className="mx-auto max-w-3xl">
-            <h2 id="pricing-faq-title" className="text-center text-2xl font-bold tracking-tight text-white">
-              Frequently asked questions
-            </h2>
-            <div className="mt-6 space-y-2.5">
-              {FAQ_ITEMS.map((item) => (
-                <details
-                  key={item.question}
-                  className="group rounded-2xl border border-slate-800/90 bg-[#101826]/95 transition-colors open:border-cyan-400/25 open:bg-cyan-400/[0.03]"
-                >
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl p-5 text-sm font-semibold text-white [&::-webkit-details-marker]:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
-                    {item.question}
-                    <ChevronDown className="h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 group-open:rotate-180 group-open:text-cyan-300" />
-                  </summary>
-                  <div className="px-5 pb-5 text-xs leading-relaxed text-slate-400">{item.answer}</div>
-                </details>
-              ))}
-            </div>
-          </section>
-        </div>
-      </div>
+        <p className="lp-window">
+          Allowances are per rolling {USAGE_WINDOW_HOURS}-hour window: each action frees up{' '}
+          {USAGE_WINDOW_HOURS} hours after you use it.
+        </p>
 
-      <div className="landing-closing-surface relative overflow-hidden">
-        <Footer />
+        {/* The cards head themselves with h3; this keeps the outline h1, h2, h3. */}
+        <h2 className="sr-only">Plans</h2>
+        <PricingCards currentPlan={isSignedIn ? access.plan : null} onSelectPaid={setCheckoutPlan} />
+        <p className="lp-why">
+          Why Core is recommended: {CORE_TIMES_FREE} times Free’s chat answers, and Max costs about{' '}
+          {MAX_TIMES_CORE_PRICE} times as much. <a href="#compare" className="lp-link">Compare all five allowances</a>
+        </p>
+
+        <PlanComparisonTable />
+
+        <section className="lp-faqgroup lp-pricing__faq" aria-labelledby="pricing-faq-title">
+          <h2 id="pricing-faq-title" className="lp-h2">Before you pay</h2>
+          <FaqList entries={PLAN_QUESTIONS} />
+          <p className="lp-hint">
+            The full wording is in <Link to="/terms#refunds" className="lp-link">Terms: Refunds and Cancellation</Link>.
+          </p>
+        </section>
       </div>
 
       {checkoutPlan && (
@@ -106,6 +76,6 @@ export function PricingPage() {
           onClose={() => setCheckoutPlan(null)}
         />
       )}
-    </main>
+    </PublicLayout>
   );
 }

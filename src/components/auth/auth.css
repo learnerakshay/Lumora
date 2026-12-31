@@ -1,0 +1,91 @@
+/* Sign-in and sign-up. Tokens, fonts and buttons come from midnight-base.css. The provider's form is themed in
+   authAppearance.ts; this file is only the frame around it. */
+
+.midnight.au {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  background:
+    radial-gradient(58% 62% at 22% 46%, rgba(96, 191, 255, 0.1), transparent 70%),
+    radial-gradient(46% 52% at 6% 88%, rgba(181, 154, 255, 0.11), transparent 70%),
+    linear-gradient(135deg, #121f32 0%, #16263d 55%, #101d30 100%);
+}
+
+.au-rail { border-bottom: 1px solid rgba(82, 115, 158, 0.16); }
+.au-rail__bar {
+  display: flex;
+  flex-wrap: wrap; /* at large text sizes the way out drops to its own line instead of being cut off */
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mn-s12);
+  max-width: calc(1180px + 2 * var(--mn-gutter));
+  min-height: var(--mn-header);
+  margin-inline: auto;
+  padding-inline: var(--mn-gutter);
+}
+.au-rail__links { display: flex; gap: var(--mn-s16); }
+
+/* `safe` keeps the top reachable when the form is taller than the window. */
+.au-main { display: grid; flex: 1; align-content: safe center; padding: var(--mn-s24) var(--mn-gutter) var(--mn-s32); }
+.au-grid { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; width: 100%; max-width: 1180px; margin-inline: auto; }
+.au-art { display: none; min-width: 0; }
+.au-task { width: 100%; max-width: 27.5rem; min-width: 0; }
+
+.au-panel {
+  padding: clamp(24px, 3vw, 32px);
+  border: 1px solid rgba(122, 163, 208, 0.3);
+  border-radius: var(--mn-r-cinema);
+  background: #172840;
+  box-shadow: 0 24px 60px rgba(4, 10, 20, 0.45);
+}
+/* On a narrow phone the form sits on the page: a second frame would only squeeze the fields. */
+@media (max-width: 479px) {
+  .au-main { padding-top: var(--mn-s20); align-content: start; }
+  .au-panel { padding: 0; border: 0; background: none; box-shadow: none; }
+}
+
+.au-legal { display: flex; justify-content: center; gap: var(--mn-s24); margin-top: var(--mn-s16); font-size: 0.875rem; }
+.au-legal a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: #b6c9e3; }
+.au-legal a:hover { color: var(--mn-pale); }
+
+/* ---------- the illustrated half ---------- */
+
+@media (min-width: 60em) {
+  .au-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 27.5rem); column-gap: clamp(40px, 7vw, 104px); align-items: start; }
+  /* From the top, not centred: a tall sign-up form must not push the picture below the fold. */
+  .au-art { display: block; justify-self: stretch; padding-top: clamp(16px, 6vh, 88px); }
+}
+
+.au-line { margin: 0; max-width: 12ch; font-size: clamp(2.25rem, 1.2rem + 2.2vw, 3.5rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.04em; text-wrap: balance; animation: au-settle 320ms var(--mn-ease) both; }
+.au-line .mn-em { color: #a7dfff; }
+.au-sub { max-width: 40ch; margin: var(--mn-s16) 0 0; color: var(--mn-text-2); font-size: 1.0625rem; line-height: 1.65; }
+
+.au-net { display: block; width: 100%; max-width: 34rem; max-height: 46vh; margin-top: var(--mn-s24); overflow: visible; }
+.au-net__orbit { fill: none; stroke: rgba(122, 163, 208, 0.2); stroke-width: 1; }
+.au-net__arc { fill: none; stroke-width: 1.25; stroke-opacity: 0.75; stroke-dasharray: 1; animation: au-trace 560ms var(--mn-ease) both; }
+.au-net__halo { animation: au-glow 520ms var(--mn-ease) 360ms both; }
+.au-net__cue { fill: #15253c; stroke-opacity: 0.55; }
+.au-net__label { fill: #a9bdd6; font: 400 13px var(--mn-font-mono); }
+
+/* One arrival, then still: nothing here keeps animating. The form is never part of it. */
+@keyframes au-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes au-glow { from { opacity: 0; } to { opacity: 1; } }
+@keyframes au-settle { from { opacity: 0.35; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- waiting and failure ---------- */
+
+/* About the height of the sign-in form, so the links below it do not jump when it arrives. */
+.au-wait { display: grid; gap: var(--mn-s16); min-height: 30rem; align-content: start; }
+.au-wait h1 { margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.025em; }
+.au-wait p { margin: 0; color: var(--mn-text-2); font-size: 0.9375rem; line-height: 1.6; }
+.au-wait__actions { display: flex; flex-wrap: wrap; gap: var(--mn-s12); }
+.au-wait__shape { display: grid; gap: var(--mn-s20); margin-top: var(--mn-s8); }
+.au-wait__shape span { height: 48px; border-radius: var(--mn-r-button); background: rgba(103, 139, 182, 0.12); }
+
+@media (prefers-reduced-motion: reduce) {
+  .au-line, .au-net__arc, .au-net__halo { animation: none; }
+}
+@media (forced-colors: active) {
+  .au-panel { border-color: CanvasText; }
+}

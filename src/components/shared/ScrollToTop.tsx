@@ -11,7 +11,8 @@ export function ScrollToTop() {
 
   useEffect(() => {
     if (hash) return;
-    window.scrollTo(0, 0);
+    // Instant: the public pages set smooth scrolling, which would animate the new page up from the old offset.
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname, hash]);
 
   return null;
